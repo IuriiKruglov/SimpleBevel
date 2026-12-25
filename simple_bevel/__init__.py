@@ -5,23 +5,22 @@
 bl_info = {
     'name': "Simple Bevel",
     'author': "Iurii Kruglov, Claude",
-    'version': (1, 2, 0),
+    'version': (1, 3, 0),
     'blender': (3, 6, 0),
     'location': "3D View > Sidebar > Simple Bevel",
-    'description': "Bevel shader for normal map bakes: width per edge, flat edges, crossing meshes, bevel groups",
+    'description': "Bevels by shader for normal map bakes: width per edge, flat edges, bevel groups, one-click bake",
     'doc_url': "https://github.com/IuriiKruglov/SimpleBevel",
     'tracker_url': "https://github.com/IuriiKruglov/SimpleBevel/issues",
     'category': "Material",
 }
 
-if 'core' in locals():
+if 'core' in locals():                                  # updated or switched on again while Blender runs
     import importlib
-    for _m in (core, nodes, tables, store, session, props, ops, overlay, ui):       # noqa: F821
-        importlib.reload(_m)
-else:
-    from . import core, nodes, tables, store, session, props, ops, overlay, ui
+    for _name in ('core', 'nodes', 'tables', 'store', 'session', 'props', 'ops', 'bake', 'overlay', 'ui'):
+        importlib.reload(importlib.import_module('.' + _name, __package__))     # an update may bring new ones
+from . import core, nodes, tables, store, session, props, ops, bake, overlay, ui      # noqa: E402,F401
 
-PARTS = (props, ops, session, overlay, ui)
+PARTS = (props, ops, bake, session, overlay, ui)
 
 
 def register():

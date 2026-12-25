@@ -95,6 +95,13 @@ class SB_Scene(PropertyGroup):
     cross_width: FloatProperty(name="Crossing Width", default=0.02, update=_touch,
                                description="Chamfer width where parts of one object meet. The edges next to such "
                                            "a line can set another one", **WIDTH)
+    bake_width: IntProperty(name="Width", default=4096, min=16, max=16384, subtype='PIXEL',
+                            description="Width of the baked images")
+    bake_height: IntProperty(name="Height", default=4096, min=16, max=16384, subtype='PIXEL',
+                             description="Height of the baked images")
+    bake_samples: IntProperty(name="Samples", default=16, min=1, soft_max=256, max=4096,
+                              description="Samples per texel, only for this bake. The bevel has no noise, 16 are "
+                                          "enough for a 4096 map. Small maps gain from more")
     show_edges: BoolProperty(name="Show Bevels", default=True, update=_redraw,
                              description="Colour bevelled edges in the viewport: blue is the narrowest, red the widest")
     show_crossings: BoolProperty(name="Crossing Lines", default=True, update=_redraw,

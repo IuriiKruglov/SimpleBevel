@@ -4,7 +4,7 @@
 import bpy
 from bpy.types import Panel, UIList
 
-from . import session
+from . import bake, session
 from .overlay import nice
 
 
@@ -65,8 +65,8 @@ class SB_PT_main(Base, Panel):
         if odd:
             col.label(text="Bakes differently: %s (%s)" % odd[0] + (" +%d" % (len(odd) - 1) if odd[1:] else ""),
                       icon='ERROR')
-        if context.scene.render.use_simplify and 'cycles' in context.scene \
-                and getattr(context.scene.cycles, 'texture_limit', 'OFF') != 'OFF':
+        if context.scene.render.use_simplify \
+                and getattr(getattr(context.scene, 'cycles', None), 'texture_limit', 'OFF') != 'OFF':
             col.label(text="Simplify > Texture Limit breaks the bevel", icon='ERROR')
         col = self.layout.column()
         col.use_property_split = True
@@ -165,7 +165,38 @@ class SB_PT_display(SubPanel, Panel):
         col.prop(st, 'line_width')
 
 
-CLASSES = (SB_UL_groups, SB_PT_main, SB_PT_edges, SB_PT_groups, SB_PT_display)
+class SB_PT_bake(SubPanel, Panel):
+    bl_label = "Bake"
+
+    def draw(self, context):
+        layout = self.layout
+        st = session.settings(context.scene)
+        col = layout.column()
+        col.use_property_split = True
+        col.use_property_decorate = False
+        sub = col.column(align=True)
+        sub.prop(st, 'bake_width')
+        sub.prop(st, 'bake_height')
+        col.prop(st, 'bake_samples')
+        row = layout.row()
+        row.scale_y = 1.3
+        row.operator('simple_bevel.bake', text="Baking..." if session.baking else "Bake Normals", icon='RENDER_STILL')
+        sets, left = bake.plan(context.scene)
+        names = list(bake.file_names(sets).values())
+        col = layout.column(align=True)
+        for name in names[:4]:
+            col.label(text=name, icon='IMAGE_DATA')
+        if names[4:]:
+            col.label(text="and %d more" % len(names[4:]), icon='BLANK1')
+        if left:
+            col.label(text="%s: %s" % left[0] + (" +%d" % (len(left) - 1) if left[1:] else ""), icon='ERROR')
+        if not bpy.data.filepath:
+            col.label(text="Save the .blend first", icon='INFO')
+        elif bake.note[0] and not session.baking:
+            col.label(text=bake.note[0], icon=bake.note[1])
+
+
+CLASSES = (SB_UL_groups, SB_PT_main, SB_PT_edges, SB_PT_groups, SB_PT_display, SB_PT_bake)
 
 
 def register():

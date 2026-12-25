@@ -36,6 +36,9 @@ class SB_OT_toggle(Operator):
 
     @classmethod
     def poll(cls, context):
+        if session.baking:
+            cls.poll_message_set("Wait until the bake is done")
+            return False
         if not session.settings(context.scene).enabled and not session.settings(context.scene).objects \
                 and not any(o.type == 'MESH' for o in context.selected_objects) and context.mode != 'EDIT_MESH':
             cls.poll_message_set("Select one or more mesh objects first")
@@ -81,7 +84,7 @@ class SB_OT_objects(Operator):
 
     @classmethod
     def poll(cls, context):
-        return session.settings(context.scene).enabled
+        return session.settings(context.scene).enabled and not session.baking
 
     def execute(self, context):
         scene = context.scene
@@ -111,7 +114,7 @@ class EdgeOperator:
 
     @classmethod
     def poll(cls, context):
-        return session.settings(context.scene).enabled and bool(session.edited(context))
+        return session.settings(context.scene).enabled and not session.baking and bool(session.edited(context))
 
 
 class SB_OT_edge_reset(EdgeOperator, Operator):
@@ -163,7 +166,8 @@ class SB_OT_group(Operator):
 
     @classmethod
     def poll(cls, context):
-        return session.settings(context.scene).enabled and context.mode in {'OBJECT', 'EDIT_MESH'}
+        return (session.settings(context.scene).enabled and not session.baking
+                and context.mode in {'OBJECT', 'EDIT_MESH'})
 
     def execute(self, context):
         scene, st = context.scene, session.settings(context.scene)

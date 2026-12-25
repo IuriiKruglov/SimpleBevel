@@ -27,6 +27,7 @@ dirty = set()
 shown = []                              # what the overlay draws: (object name, Result)
 version = 0                             # goes up with every new result, the overlay watches it
 problem = ''
+baking = False                          # while our own bake is under way nothing may change
 _again = False
 _last = 0.0
 _cost = 0.0                             # how long the last rebuild took
@@ -540,6 +541,9 @@ def refresh(context=None, everything=False):
     _again = False
     objects = listed(scene)
     trees = {}
+    if _undone:
+        from . import bake
+        bake.sweep()
     if nodes.outdated():
         nodes.shader_group(rebuild=True)
         upload = True
@@ -664,13 +668,13 @@ def touch(names=None):
         bpy.app.timers.register(_tick, first_interval=DELAY)
 
 
-def _busy():
-    return any(bpy.app.is_job_running(j) for j in ('RENDER', 'OBJECT_BAKE'))
+def busy():
+    return baking or any(bpy.app.is_job_running(j) for j in ('RENDER', 'OBJECT_BAKE'))
 
 
 def _tick():
     global problem, _cost
-    if _busy():
+    if busy():
         return 0.5
     wait = min(max(DELAY, _cost * 0.35), 2.0) - (time.monotonic() - _last)
     if wait > 0:
@@ -838,7 +842,7 @@ def before_bake(ob, *_):
     """Main thread, before the bake job starts: flush pending changes and protect the bake target."""
     if not settings().enabled:
         return
-    if dirty and not _busy():
+    if dirty and not busy():
         refresh()
     for mat in bpy.data.materials:
         tree = mat.node_tree if mat.library is None else None

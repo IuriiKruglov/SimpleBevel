@@ -1,6 +1,6 @@
 # Simple Bevel
 
-A Blender add-on for **baking chamfered edges into normal maps**. It works in the shader, so the mesh stays as it is.
+A Blender add-on that adds **bevels by shader**, made for baking normal maps. The mesh stays as it is. When it looks right, one button bakes the normals and saves them as 16-bit TIFF.
 
 | Bevel groups | Flat edges |
 | :---: | :---: |
@@ -12,11 +12,12 @@ A Blender add-on for **baking chamfered edges into normal maps**. It works in th
 
 - **Width per edge.** Select edges and set their width. *Show Bevels* colours them from blue (narrow) to red (wide).
 - **Chamfers where parts meet.** Parts that cross or touch get a chamfer along the line between them, like a weld.
-- **Nothing from behind.** What lies behind a surface is never baked onto it.
+- **Nothing from behind.** What lies behind a surface never shows up on it.
 - **One switch.** *Bevel Mode* adds the bevel and takes it away again. Materials, modifiers and meshes are back as they were, and your settings stay in the `.blend`.
 - **Cycles and Eevee.** The bevel is calculated, not sampled, so there is no grain.
+- **Bake button.** Set the resolution and press *Bake Normals*: a 32-bit float image for each material, and a 16-bit TIFF copy next to the `.blend`.
 
-**Version:** 1.2.0 · **Blender:** 3.6 LTS to 5.3 · **License:** GPL-3.0-or-later
+**Version:** 1.3.0 · **Blender:** 3.6 LTS to 5.3 · **License:** GPL-3.0-or-later
 
 ---
 
@@ -25,6 +26,7 @@ A Blender add-on for **baking chamfered edges into normal maps**. It works in th
 - [Why not the Bevel node](#why-not-the-bevel-node)
 - [Installation](#installation)
 - [Use](#use)
+- [Baking](#baking)
 - [Bevel groups](#bevel-groups)
 - [Flat edges](#flat-edges)
 - [Width where parts meet](#width-where-parts-meet)
@@ -41,7 +43,7 @@ A Blender add-on for **baking chamfered edges into normal maps**. It works in th
 
 The *Bevel* node of Cycles averages all surfaces of the object that it finds inside a sphere around the shaded point. On a game asset built from many parts that causes trouble.
 
-### It bakes what is behind the surface
+### It picks up what is behind the surface
 
 | Bevel node | Simple Bevel |
 | :---: | :---: |
@@ -86,7 +88,7 @@ The Bevel node also works in Cycles only. Simple Bevel looks the same in Eevee, 
 
 ## Installation
 
-Download `simple_bevel-1.2.0.zip` from the [latest release](../../releases/latest), under *Assets*, and don't unpack it. The same file works in every supported version. The *Source code* archives there are the repository itself, not an add-on Blender can install.
+Download `simple_bevel-1.3.0.zip` from the [latest release](../../releases/latest), under *Assets*, and don't unpack it. The same file works in every supported version. The *Source code* archives there are the repository itself, not an add-on Blender can install.
 
 **Blender 4.2 and later (4.5, 5.x)**
 
@@ -109,13 +111,32 @@ The add-on is in the 3D Viewport's sidebar (**N**), on the **Simple Bevel** tab.
 
 1. Select the objects of your asset and press **Bevel Mode**. Every sharp edge gets the default *Width*. Watch it in *Material Preview* or *Rendered*.
 2. In Edit Mode, select edges and set their **Width**. *Default* takes it back, *No Bevel* keeps the edges sharp.
-3. Bake the normals in Cycles as usual: bake type *Normal*, with your target image active in the material.
+3. Set the resolution and press **Bake Normals**. More about that under [Baking](#baking).
 4. Press **Bevel Mode** again. Everything is back as it was. Widths, flat edges and groups stay in the `.blend`, and the next time you switch it on they are there again.
 
 While the mode is on:
 
 - you can go on modelling, the bevel follows;
 - a normal map that is plugged into the shader stays, the bevel goes on top of it. A stock *Bevel* node that is plugged in is bypassed.
+
+---
+
+## Baking
+
+![The Bake section of the panel](images/10_bake_panel.png)
+
+*Bake Normals* bakes all objects that are in Bevel Mode, with Cycles:
+
+- Each material gets an image of its own, with the name of the material: *Width* × *Height*, 32-bit float, *Non-Color*. Objects with the same material share it.
+- A copy of each image is saved next to the `.blend`, as `<material>.tif`: RGB, 16 bit, no compression, *Non-Color*.
+- *Samples* only counts for this bake, the render keeps its own. The bevel has no noise, so 16 are enough for a 4096 map. Small maps gain from more.
+- The normal space and the width of the margin are those in *Render Properties → Bake*. The UV map is the active one of each object.
+
+The status bar shows how far it is, and **Esc** stops it. A file that is already there is only replaced without a question if this button has made it. Objects that are hidden or have no UV map or material are left out, and the panel says so.
+
+The margin is added when all objects are done. Blender's own bake adds it after each object, and where several objects share one image it overwrites the neighbours that are closer than the margin.
+
+You can also bake by hand: bake type *Normal*, with your target image active in the material.
 
 ---
 
@@ -159,6 +180,7 @@ In the recording at the top, the border edges of a sensor casing go from 0.02 to
 | **Selected Edges** | Edit Mode: *Width*, *Flat Edge*, *Default* and *No Bevel* for the selected edges |
 | **Bevel Groups** | The list of groups, with *Assign*, *Remove*, *Select* and *Deselect* for the selected faces or objects |
 | **Show Bevels** | Colours the bevelled edges in the viewport from blue (the narrowest) to red (the widest), on request also the lines where parts meet |
+| **Bake** | *Width*, *Height* and *Samples* of the baked images, and **Bake Normals** |
 
 ---
 
@@ -174,14 +196,16 @@ All of this is temporary. While Bevel Mode is off, the file only keeps your widt
 
 | Check | Result |
 |---|---|
-| Test suites | Ten suites: panel and restoring, groups, groups over several objects, corners, widths where parts meet, stress, broken meshes, data layout, edges that run together, and the spots that were fixed in 1.2.0. All pass on 3.6.23, 4.0.2, 4.2.23, 4.5.18, 5.0.1, 5.2.6 and 5.3.1 |
+| Test suites | Eleven suites: panel and restoring, groups, groups over several objects, corners, widths where parts meet, stress, broken meshes, data layout, edges that run together, the spots that were fixed in 1.2.0, and the bake button. All pass on 3.6.23, 4.0.2, 4.2.23, 4.5.18, 5.0.1, 5.2.6 and 5.3.1 |
 | Switching off | A helicopter with 27 objects: modifiers, materials with their node links, mesh attributes and images are exactly as before |
 | Bevel groups | 40 parts of the fuselage in groups of their own: at 139,909 points the shading is the same as with each part alone |
 | Eevee against Cycles | The same normals on a test scene: 99 % of the pixels differ by less than 0.002 (4.2, 4.5 and 5.2) |
-| Baking time, 1024 × 1024, 4 samples, two CPU cores | The fuselage with 9,058 triangles: 11 s. The Bevel node with 64 samples: 34 s |
+| Bake button | On the helicopter, 27 objects in one image: the same numbers as a bake by hand, texel by texel. Blender, OpenCV and tifffile read the TIFF, with the numbers of the image rounded to 16 bit |
+| Samples | 16 against 256, on a part of the fuselage at the density of a 4096 map: 99 % of the texels differ by less than 1.5 of 255 |
+| Baking time, 1024 × 1024, 4 samples, two CPU cores | The fuselage with 9,058 triangles: 11 s. With the Bevel node (64 samples): 34 s |
 | Changing the width, two CPU cores | 0.9 s on the same fuselage |
 
-The tests ran on Linux and on the CPU. The recordings on this page were made in Blender 5.2 on Windows.
+The tests ran on Linux and on the CPU, in Blender 3.6 and 4.0 also with a window. The recordings on this page were made in Blender 5.2 on Windows, before the bake button was added.
 
 ---
 
@@ -194,7 +218,7 @@ The tests ran on Linux and on the CPU. The recordings on this page were made in 
 - ***Simplify → Texture Limit*** in the render settings would shrink the data image. The panel warns about that, too.
 - **Two copies of a part in exactly the same place** disturb each other's chamfers. Delete the duplicate.
 - **Very crowded spots:** up to 16 lines count for one point. Where more of them overlap, the least important ones are left out.
-- **Not tested:** GPU baking, macOS, and Blender 4.1, 4.3, 4.4 and 5.1.
+- **Not tested:** bakes on the GPU, macOS, and Blender 4.1, 4.3, 4.4 and 5.1.
 
 ---
 
@@ -202,6 +226,7 @@ The tests ran on Linux and on the CPU. The recordings on this page were made in 
 
 | Version | Changes |
 |---|---|
+| **1.3.0** | **Bake Normals:** bakes the objects in Bevel Mode into a 32-bit float image for each material and saves a 16-bit TIFF copy next to the `.blend`. The warning about *Simplify → Texture Limit* works in Blender 5 as well |
 | **1.2.0** | Chamfers where parts meet no longer break off at tips, at borders that lie on another part, or where a third part covers one end of the line. Borders that lift off slowly fade out evenly instead of in steps. No more notches and bright spots where a smooth surface comes back to an edge or a ledge runs out. *Flat Edge* gives way where the edge lies on another part. Links to this repository in the add-on's entry in the Preferences. First public release |
 | **1.1.1** | Two edges that run together at a small angle get one normal bevel |
 | **1.1.0** | The edges next to a line where parts meet set its width. No more gaps in the chamfer of parts in a group of their own |

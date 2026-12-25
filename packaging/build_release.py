@@ -6,7 +6,7 @@
 #
 # Usage (from anywhere, Python 3.10+, nothing to install):
 #   python packaging/build_release.py                 build and check
-#   python packaging/build_release.py --expect 1.2.0  also check that this is the version built
+#   python packaging/build_release.py --expect 1.3.0  also check that this is the version built
 #   python packaging/build_release.py --blender "C:/Program Files/Blender Foundation/Blender 4.5/blender.exe"
 #                                                     also let Blender (4.2+) validate the zip
 #
