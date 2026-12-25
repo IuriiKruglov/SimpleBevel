@@ -88,7 +88,7 @@ The Bevel node also works in Cycles only. Simple Bevel looks the same in Eevee, 
 
 ## Installation
 
-Download `simple_bevel-1.3.0.zip` from the [latest release](../../releases/latest), under *Assets*, and don't unpack it. The same file works in every supported version. The *Source code* archives there are the repository itself, not an add-on Blender can install.
+Download `simple_bevel-1.3.0.zip` from the [latest release](https://github.com/IuriiKruglov/SimpleBevel/releases/latest), under *Assets*, and don't unpack it. The same file works in every supported version. The *Source code* archives there are the repository itself, not an add-on Blender can install.
 
 **Blender 4.2 and later (4.5, 5.x)**
 
@@ -236,7 +236,7 @@ The tests ran on Linux and on the CPU, in Blender 3.6 and 4.0 also with a window
 
 ## License
 
-GPL-3.0-or-later. See [LICENSE](LICENSE).
+GPL-3.0-or-later. See [LICENSE](https://github.com/IuriiKruglov/SimpleBevel/blob/main/LICENSE).
 
 Made by Iurii Kruglov and Claude (Anthropic).
 
