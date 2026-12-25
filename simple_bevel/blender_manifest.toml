@@ -1,0 +1,12 @@
+schema_version = "1.0.0"
+id = "simple_bevel"
+version = "1.2.0"
+name = "Simple Bevel"
+tagline = "Bevel shader for normal map bakes with a width per edge"
+maintainer = "Iurii Kruglov"
+type = "add-on"
+website = "https://github.com/IuriiKruglov/SimpleBevel"
+tags = ["Material", "Bake"]
+blender_version_min = "4.2.0"
+license = ["SPDX:GPL-3.0-or-later"]
+copyright = ["2026 Iurii Kruglov & Claude"]
